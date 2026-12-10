@@ -33,12 +33,15 @@ const AppointmentForm = () => {
   const [doctors, setDoctors] = useState([]);
   useEffect(() => {
     const fetchDoctors = async () => {
-      const { data } = await axios.get(
-        "http://localhost:4000/api/v1/user/doctors",
-        { withCredentials: true }
-      );
-      setDoctors(data.doctors);
-      console.log(data.doctors);
+      try {
+        const { data } = await axios.get(
+          "http://localhost:4000/api/v1/user/doctors",
+          { withCredentials: true }
+        );
+        setDoctors(data.doctors || []);
+      } catch (error) {
+        setDoctors([]);
+      }
     };
     fetchDoctors();
   }, []);
@@ -77,13 +80,17 @@ const AppointmentForm = () => {
         setDob(""),
         setGender(""),
         setAppointmentDate(""),
-        setDepartment(""),
+        setDepartment("Pediatrics"),
         setDoctorFirstName(""),
         setDoctorLastName(""),
-        setHasVisited(""),
+        setHasVisited(false),
         setAddress("");
     } catch (error) {
-      toast.error(error.response.data.message);
+      toast.error(
+        error.response?.data?.message ||
+          error.message ||
+          "Failed to book appointment"
+      );
     }
   };
 
@@ -165,9 +172,21 @@ const AppointmentForm = () => {
               })}
             </select>
             <select
-              value={`${doctorFirstName} ${doctorLastName}`}
+              value={
+                doctorFirstName || doctorLastName
+                  ? JSON.stringify({
+                      firstName: doctorFirstName,
+                      lastName: doctorLastName,
+                    })
+                  : ""
+              }
               onChange={(e) => {
-                const [firstName, lastName] = e.target.value.split(" ");
+                if (!e.target.value) {
+                  setDoctorFirstName("");
+                  setDoctorLastName("");
+                  return;
+                }
+                const { firstName, lastName } = JSON.parse(e.target.value);
                 setDoctorFirstName(firstName);
                 setDoctorLastName(lastName);
               }}
@@ -178,7 +197,10 @@ const AppointmentForm = () => {
                 .filter((doctor) => doctor.doctorDepartment === department)
                 .map((doctor, index) => (
                   <option
-                    value={`${doctor.firstName} ${doctor.lastName}`}
+                    value={JSON.stringify({
+                      firstName: doctor.firstName,
+                      lastName: doctor.lastName,
+                    })}
                     key={index}
                   >
                     {doctor.firstName} {doctor.lastName}

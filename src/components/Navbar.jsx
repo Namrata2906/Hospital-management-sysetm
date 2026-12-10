@@ -17,15 +17,19 @@ const Navbar = () => {
       .then((res) => {
         toast.success(res.data.message);
         setIsAuthenticated(false);
+        setShow(false);
       })
       .catch((err) => {
-        toast.error(err.response.data.message);
+        toast.error(
+          err.response?.data?.message || err.message || "Logout failed"
+        );
       });
   };
 
   const navigateTo = useNavigate();
 
   const goToLogin = () => {
+    setShow(false);
     navigateTo("/login");
   };
 
@@ -37,13 +41,13 @@ const Navbar = () => {
         </div>
         <div className={show ? "navLinks showmenu" : "navLinks"}>
           <div className="links">
-            <Link to={"/"} onClick={() => setShow(!show)}>
+            <Link to={"/"} onClick={() => setShow(false)}>
               Home
             </Link>
-            <Link to={"/appointment"} onClick={() => setShow(!show)}>
+            <Link to={"/appointment"} onClick={() => setShow(false)}>
               Appointment
             </Link>
-            <Link to={"/about"} onClick={() => setShow(!show)}>
+            <Link to={"/about"} onClick={() => setShow(false)}>
               About Us
             </Link>
           </div>
